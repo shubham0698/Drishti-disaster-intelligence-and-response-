@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # PostGIS Database
+  db:
+    image: postgis/postgis:15-3.4
+    container_name: drishti_postgis
+    environment:
+      POSTGRES_DB: drishti_db
+      POSTGRES_USER: drishti_user
+      POSTGRES_PASSWORD: secure_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drishti_user -d drishti_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI Backend Service
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: drishti_backend
+    environment:
+      DATABASE_URL: postgresql://drishti_user:secure_password@db:5432/drishti_db
+      USE_SQLITE_FALLBACK: "False"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Streamlit Frontend Command Center
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: drishti_frontend
+    environment:
+      BACKEND_API_URL: http://backend:8000/api
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgis_data:

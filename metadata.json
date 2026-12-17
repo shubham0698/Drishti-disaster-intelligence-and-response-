@@ -1,0 +1,6 @@
+{
+  "name": "DRISHTI - Disaster Intelligence & Response",
+  "description": "North East Region Disaster Risk Intelligence using Satellite, Geospatial AI & Real-Time Alerts - NER-EOC Shillong Hub (8 NE States)",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
